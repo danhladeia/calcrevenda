@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Preços - Revenda</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQ2FsY3VsYWRvcmEgZGUgUHJlw6dvcyIsInNob3J0X25hbWUiOiJQcmVjaWZpY2HDp8OjbyIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwidGhlbWVfY29sb3IiOiIjMDA3YmZmIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmZmZmZmYiLCJzdGFydF91cmwiOiIuLyIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSGRwWkhSb1BTSXlOQ0lpSUdobGFXZG9kRDBpTWpRaUlHWnBiR3c5SWpBd04ySm1aaUlnZG1sbGQwSnZlRDBpTUNBd0lESTBJREkwaWo0OGNtVmpkQ0I0UFNJeUlpQjVQU0l5SWlCM2FXUjBhRDBpTWpBaUlHaGxhV2RvZEQwaU1qQWlJSEo0UFNJeUlpSm1hV3hzUFNKM2FHbDBaU0l2UGp3dmMzWm5QZz09IiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJzaXplcyI6ImFueSJ9XX0=">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 600;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #007bff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,123,255,0.2);
+        }
+
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-input::before {
+            content: 'R$';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 600;
+        }
+
+        .currency-input input {
+            padding-left: 45px;
+        }
+
+        .percentage-input {
+            position: relative;
+        }
+
+        .percentage-input::after {
+            content: '%';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 600;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 10px 10px 10px 0;
+            box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,123,255,0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+            font-size: 20px;
+            padding: 18px 35px;
+        }
+
+        .results-section {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 15px;
+            padding-top: 25px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .calculation-breakdown {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .calculation-breakdown h4 {
+            color: #007bff;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .calc-step {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .calc-step:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            color: #007bff;
+            font-size: 1.2em;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            border-color: #007bff;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,123,255,0.15);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .product-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .product-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .detail-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .detail-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .budget-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .client-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .budget-products {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .budget-product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+        }
+
+        .budget-product-item.selected {
+            background: #e3f2fd;
+            border-color: #007bff;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .total-section h3 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+
+        .tips-card {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tips-card h4 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .tips-card ul {
+            list-style: none;
+        }
+
+        .tips-card li {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .tips-card li::before {
+            content: '💡';
+            position: absolute;
+            left: 0;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                margin-bottom: 5px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .product-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Calculadora de Preços</h1>
+            
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showTab('calculator')">🧮 Calculadora</div>
+            <div class="nav-tab" onclick="showTab('products')">📦 Meus Produtos</div>
+            <div class="nav-tab" onclick="showTab('budget')">💼 Orçamento</div>
+            <div class="nav-tab" onclick="showTab('reports')">📈 Relatórios</div>
+        </div>
+
+        <div id="calculator" class="tab-content active">
+            <div class="calculator-card">
+                <h2>💰 Calcule o Preço de Venda</h2>
+                <p style="margin-bottom: 30px; color: #666;">Informe os dados do seu produto e descubra o preço ideal para cada peça</p>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nome do Produto</label>
+                        <input type="text" id="productName" placeholder="Ex: Camiseta Básica">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantidade Total de Peças</label>
+                        <input type="number" id="totalQuantity" min="1" placeholder="Ex: 50">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Valor Total Pago pelo Lote</label>
+                        <div class="currency-input">
+                            <input type="number" id="totalCost" step="0.01" placeholder="0,00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor do Frete</label>
+                        <div class="currency-input">
+                            <input type="number" id="shippingCost" step="0.01" placeholder="0,00">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Margem de Lucro Desejada</label>
+                        <div class="percentage-input">
+                            <input type="number" id="profitMargin" min="0" max="1000" placeholder="30">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Outras Despesas (Opcional)</label>
+                        <div class="currency-input">
+                            <input type="number" id="otherExpenses" step="0.01" placeholder="0,00">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calculatePrice()">🔄 Calcular Preços</button>
+                <button class="btn btn-success" id="saveButton" onclick="saveProduct()">💾 Salvar Produto</button>
+            </div>
+
+            <div id="calculationResults" style="display: none;">
+                <div class="results-section">
+                    <h3>📊 Resultados da Precificação</h3>
+                    <div class="result-item">
+                        <span>Custo por Peça:</span>
+                        <span id="costPerUnit">R$ 0,00</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Preço de Venda por Peça:</span>
+                        <span id="sellPricePerUnit">R$ 0,00</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Lucro por Peça:</span>
+                        <span id="profitPerUnit">R$ 0,00</span>
+                    </div>
+                    <div class="result-item">
+                        <span>💰 Lucro Total do Lote:</span>
+                        <span id="totalProfit">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="calculation-breakdown">
+                    <h4>🔍 Detalhamento do Cálculo</h4>
+                    <div class="calc-step">
+                        <span>Valor do Lote:</span>
+                        <span id="breakdownLotValue">R$ 0,00</span>
+                    </div>
+                    <div class="calc-step">
+                        <span>Frete:</span>
+                        <span id="breakdownShipping">R$ 0,00</span>
+                    </div>
+                    <div class="calc-step">
+                        <span>Outras Despesas:</span>
+                        <span id="breakdownOthers">R$ 0,00</span>
+                    </div>
+                    <div class="calc-step">
+                        <span>Custo Total:</span>
+                        <span id="breakdownTotalCost">R$ 0,00</span>
+                    </div>
+                    <div class="calc-step">
+                        <span>Custo por Peça:</span>
+                        <span id="breakdownCostPerPiece">R$ 0,00</span>
+                    </div>
+                    <div class="calc-step">
+                        <span>Margem de Lucro:</span>
+                        <span id="breakdownMargin">0%</span>
+                    </div>
+                    <div class="calc-step">
+                        <span>💰 Preço Final por Peça:</span>
+                        <span id="breakdownFinalPrice">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            
+        </div>
+
+        <div id="products" class="tab-content">
+            <div class="calculator-card">
+                <h2>📦 Meus Produtos Salvos</h2>
+                <p style="margin-bottom: 30px; color: #666;">Produtos que você já calculou e salvou</p>
+                <button class="btn btn-danger" onclick="clearAllData()">🗑️ Limpar Todos os Produtos</button>
+            </div>
+            
+            <div id="productsList">
+                <p style="text-align: center; color: #666; padding: 40px;">Nenhum produto salvo ainda. Use a calculadora para criar seu primeiro produto!</p>
+            </div>
+        </div>
+
+        <div id="budget" class="tab-content">
+            <div class="budget-section">
+                <h2>💼 Gerar Orçamento para Cliente</h2>
+                <p style="margin-bottom: 30px; color: #666;">Selecione produtos e envie orçamento profissional via WhatsApp</p>
+                
+                <h3>👤 Dados do Cliente</h3>
+                <div class="client-form">
+                    <div class="form-group">
+                        <label>Nome do Cliente</label>
+                        <input type="text" id="clientName" placeholder="Nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp (com DDD)</label>
+                        <input type="tel" id="clientPhone" placeholder="11999999999">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Desconto (%)</label>
+                        <div class="percentage-input">
+                            <input type="number" id="budgetDiscount" min="0" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Acréscimo (%)</label>
+                        <div class="percentage-input">
+                            <input type="number" id="budgetMarkup" min="0" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <h3>🛍️ Selecionar Produtos</h3>
+                <div id="budgetProductsList" class="budget-products">
+                    <p style="text-align: center; color: #666; padding: 20px;">Salve produtos na calculadora primeiro para gerar orçamentos.</p>
+                </div>
+
+                <div id="budgetSummary" style="display: none;">
+                    <h3>📋 Resumo do Orçamento</h3>
+                    <div id="selectedProducts"></div>
+                </div>
+
+                <div class="total-section" id="totalSection" style="display: none;">
+                    <h3>Total: R$ <span id="budgetTotal">0,00</span></h3>
+                    <button class="btn btn-whatsapp" onclick="sendBudgetWhatsApp()">
+                        📱 Enviar Orçamento via WhatsApp
+                    </button>
+                    <button class="btn" onclick="exportBudgetCSV()">⬇️ Exportar CSV</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="reports" class="tab-content">
+            <div class="calculator-card">
+                <h2>📈 Relatórios e Análises</h2>
+                <p style="margin-bottom: 30px; color: #666;">Visão geral do seu negócio com base nos produtos salvos.</p>
+                <div id="reportsSummary">
+                    <div class="product-details">
+                        <div class="detail-item">
+                            <div class="detail-value" id="reportTotalProducts">0</div>
+                            <div class="detail-label">Total de Produtos Salvos</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value" id="reportTotalUnits">0</div>
+                            <div class="detail-label">Total de Unidades</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value" id="reportTotalCost">R$ 0,00</div>
+                            <div class="detail-label">Custo Total (Lotes + Frete)</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value" id="reportTotalRevenue">R$ 0,00</div>
+                            <div class="detail-label">Receita Potencial Total</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value" id="reportAverageProfit">R$ 0,00</div>
+                            <div class="detail-label">Lucro Médio por Peça</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value" id="reportTotalProfit">R$ 0,00</div>
+                            <div class="detail-label">Lucro Potencial Total</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados em memória
+        let savedProducts = JSON.parse(localStorage.getItem('savedProducts') || '[]');
+        let currentBudget = [];
+        let lastCalculation = null;
+        let editingProductId = null;
+
+        // Inicializar aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            displaySavedProducts();
+            displayBudgetProducts();
+            updateReports();
+        });
+
+        // Navegação entre abas
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'budget') {
+                displayBudgetProducts();
+            } else if (tabName === 'reports') {
+                updateReports();
+            }
+        }
+
+        // Função principal de cálculo
+        function calculatePrice() {
+            const productName = document.getElementById('productName').value;
+            const totalQuantity = parseInt(document.getElementById('totalQuantity').value);
+            const totalCost = parseFloat(document.getElementById('totalCost').value) || 0;
+            const shippingCost = parseFloat(document.getElementById('shippingCost').value) || 0;
+            const profitMargin = parseFloat(document.getElementById('profitMargin').value) || 0;
+            const otherExpenses = parseFloat(document.getElementById('otherExpenses').value) || 0;
+
+            if (!productName || !totalQuantity || totalQuantity <= 0) {
+                showAlert('Preencha o nome do produto e quantidade total!', 'error');
+                return;
+            }
+
+            if (totalCost <= 0) {
+                showAlert('Informe o valor total pago pelo lote!', 'error');
+                return;
+            }
+
+            if (profitMargin < 0) {
+                showAlert('A margem de lucro não pode ser negativa!', 'error');
+                return;
+            }
+
+            // Cálculos
+            const totalExpenses = totalCost + shippingCost + otherExpenses;
+            const costPerUnit = totalExpenses / totalQuantity;
+            const sellPricePerUnit = costPerUnit * (1 + profitMargin / 100);
+            const profitPerUnit = sellPricePerUnit - costPerUnit;
+            const totalProfit = profitPerUnit * totalQuantity;
+
+            // Armazenar última calculação
+            lastCalculation = {
+                productName,
+                totalQuantity,
+                totalCost,
+                shippingCost,
+                profitMargin,
+                otherExpenses,
+                totalExpenses,
+                costPerUnit,
+                sellPricePerUnit,
+                profitPerUnit,
+                totalProfit
+            };
+
+            // Exibir resultados
+            displayResults();
+            showAlert('Cálculo realizado com sucesso!', 'success');
+        }
+
+        function displayResults() {
+            if (!lastCalculation) return;
+
+            const calc = lastCalculation;
+
+            // Resultados principais
+            document.getElementById('costPerUnit').textContent = `R$ ${calc.costPerUnit.toFixed(2)}`;
+            document.getElementById('sellPricePerUnit').textContent = `R$ ${calc.sellPricePerUnit.toFixed(2)}`;
+            document.getElementById('profitPerUnit').textContent = `R$ ${calc.profitPerUnit.toFixed(2)}`;
+            document.getElementById('totalProfit').textContent = `R$ ${calc.totalProfit.toFixed(2)}`;
+
+            // Detalhamento
+            document.getElementById('breakdownLotValue').textContent = `R$ ${calc.totalCost.toFixed(2)}`;
+            document.getElementById('breakdownShipping').textContent = `R$ ${calc.shippingCost.toFixed(2)}`;
+            document.getElementById('breakdownOthers').textContent = `R$ ${calc.otherExpenses.toFixed(2)}`;
+            document.getElementById('breakdownTotalCost').textContent = `R$ ${calc.totalExpenses.toFixed(2)}`;
+            document.getElementById('breakdownCostPerPiece').textContent = `R$ ${calc.costPerUnit.toFixed(2)}`;
+            document.getElementById('breakdownMargin').textContent = `${calc.profitMargin}%`;
+            document.getElementById('breakdownFinalPrice').textContent = `R$ ${calc.sellPricePerUnit.toFixed(2)}`;
+
+            document.getElementById('calculationResults').style.display = 'block';
+        }
+
+        function saveProduct() {
+            if (!lastCalculation) {
+                showAlert('Faça um cálculo primeiro antes de salvar!', 'error');
+                return;
+            }
+
+            if (editingProductId) {
+                // Editar produto existente
+                const productIndex = savedProducts.findIndex(p => p.id === editingProductId);
+                if (productIndex !== -1) {
+                    savedProducts[productIndex] = {
+                        ...savedProducts[productIndex],
+                        ...lastCalculation
+                    };
+                    showAlert('Produto editado com sucesso!', 'success');
+                }
+                editingProductId = null;
+                document.getElementById('saveButton').textContent = '💾 Salvar Produto';
+            } else {
+                // Salvar novo produto
+                const product = {
+                    id: Date.now(),
+                    ...lastCalculation,
+                    createdAt: new Date().toLocaleDateString('pt-BR')
+                };
+                savedProducts.push(product);
+                showAlert('Produto salvo com sucesso!', 'success');
+            }
+
+            localStorage.setItem('savedProducts', JSON.stringify(savedProducts));
+            
+            displaySavedProducts();
+            displayBudgetProducts();
+            updateReports();
+            clearForm();
+        }
+
+        function editProduct(id) {
+            const productToEdit = savedProducts.find(p => p.id === id);
+            if (productToEdit) {
+                document.getElementById('productName').value = productToEdit.productName;
+                document.getElementById('totalQuantity').value = productToEdit.totalQuantity;
+                document.getElementById('totalCost').value = productToEdit.totalCost;
+                document.getElementById('shippingCost').value = productToEdit.shippingCost;
+                document.getElementById('profitMargin').value = productToEdit.profitMargin;
+                document.getElementById('otherExpenses').value = productToEdit.otherExpenses;
+
+                lastCalculation = productToEdit;
+                displayResults();
+                editingProductId = id;
+
+                document.getElementById('saveButton').textContent = '🔄 Atualizar Produto';
+                showTab('calculator');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Deseja realmente excluir este produto?')) {
+                savedProducts = savedProducts.filter(p => p.id !== id);
+                localStorage.setItem('savedProducts', JSON.stringify(savedProducts));
+                displaySavedProducts();
+                displayBudgetProducts();
+                updateReports();
+                showAlert('Produto excluído com sucesso!', 'success');
+            }
+        }
+
+        function displaySavedProducts() {
+            const container = document.getElementById('productsList');
+            
+            if (savedProducts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">Nenhum produto salvo ainda. Use a calculadora para criar seu primeiro produto!</p>';
+                return;
+            }
+
+            container.innerHTML = savedProducts.map(product => `
+                <div class="product-card">
+                    <div class="product-header">
+                        <div class="product-title">${product.productName}</div>
+                        <div>
+                            <button class="btn" onclick="editProduct(${product.id})">✏️ Editar</button>
+                            <button class="btn btn-danger" onclick="deleteProduct(${product.id})">🗑️ Excluir</button>
+                        </div>
+                    </div>
+                    
+                    <div class="product-details">
+                        <div class="detail-item">
+                            <div class="detail-value">${product.totalQuantity}</div>
+                            <div class="detail-label">Quantidade</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value">R$ ${product.costPerUnit.toFixed(2)}</div>
+                            <div class="detail-label">Custo/Peça</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value">R$ ${product.sellPricePerUnit.toFixed(2)}</div>
+                            <div class="detail-label">Preço/Peça</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value">${product.profitMargin}%</div>
+                            <div class="detail-label">Margem</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value">R$ ${product.totalProfit.toFixed(2)}</div>
+                            <div class="detail-label">Lucro Total</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e9ecef; color: #666; font-size: 14px;">
+                        Salvo em: ${product.createdAt}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Funções do Orçamento
+        function displayBudgetProducts() {
+            const container = document.getElementById('budgetProductsList');
+            
+            if (savedProducts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Salve produtos na calculadora primeiro para gerar orçamentos.</p>';
+                return;
+            }
+
+            container.innerHTML = savedProducts.map(product => {
+                const isSelected = currentBudget.some(item => item.id === product.id);
+                const itemClass = isSelected ? 'selected' : '';
+                return `
+                <div class="budget-product-item ${itemClass}" onclick="toggleProductInBudget(${product.id})">
+                    <div>
+                        <strong>${product.productName}</strong><br>
+                        <span style="color: #666;">R$ ${product.sellPricePerUnit.toFixed(2)} por peça</span>
+                    </div>
+                    <div>
+                        <input type="number" id="qty_${product.id}" placeholder="Qtd" min="1" 
+                               style="width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 5px; margin-right: 10px;"
+                               value="${isSelected ? currentBudget.find(item => item.id === product.id).quantity : ''}"
+                               onclick="event.stopPropagation();"
+                               onchange="updateQuantityInBudget(${product.id}, this.value)">
+                        <span style="background: #007bff; color: white; padding: 8px 12px; border-radius: 5px; font-size: 12px;">
+                            ${isSelected ? 'Remover' : 'Selecionar'}
+                        </span>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function toggleProductInBudget(productId) {
+            const product = savedProducts.find(p => p.id === productId);
+            const quantityInput = document.getElementById(`qty_${productId}`);
+            let quantity = parseInt(quantityInput.value) || 1;
+
+            const existingIndex = currentBudget.findIndex(item => item.id === productId);
+            
+            if (existingIndex >= 0) {
+                // Remove do orçamento
+                currentBudget.splice(existingIndex, 1);
+                quantityInput.value = '';
+                showAlert(`${product.productName} removido do orçamento!`, 'success');
+            } else {
+                // Adiciona ao orçamento
+                if (quantity <= 0) {
+                    quantity = 1;
+                    quantityInput.value = 1;
+                }
+                currentBudget.push({
+                    id: productId,
+                    name: product.productName,
+                    price: product.sellPricePerUnit,
+                    quantity: quantity,
+                    total: product.sellPricePerUnit * quantity
+                });
+                showAlert(`${product.productName} adicionado ao orçamento!`, 'success');
+            }
+            updateBudgetSummary();
+            updateBudgetUI();
+            displayBudgetProducts();
+        }
+
+        function updateQuantityInBudget(productId, value) {
+            const quantity = parseInt(value) || 0;
+            const existingItem = currentBudget.find(item => item.id === productId);
+            
+            if (existingItem) {
+                if (quantity > 0) {
+                    existingItem.quantity = quantity;
+                    existingItem.total = existingItem.price * quantity;
+                } else {
+                    removeFromBudget(productId);
+                }
+            }
+            updateBudgetSummary();
+        }
+
+        function updateBudgetUI() {
+            const productItems = document.querySelectorAll('.budget-product-item');
+            productItems.forEach(item => {
+                const productId = parseInt(item.onclick.toString().match(/\d+/)[0]);
+                const isSelected = currentBudget.some(budgetItem => budgetItem.id === productId);
+                
+                if (isSelected) {
+                    item.classList.add('selected');
+                    item.querySelector('span').textContent = 'Remover';
+                } else {
+                    item.classList.remove('selected');
+                    item.querySelector('span').textContent = 'Selecionar';
+                }
+            });
+        }
+
+        function updateBudgetSummary() {
+            const summaryDiv = document.getElementById('budgetSummary');
+            const selectedDiv = document.getElementById('selectedProducts');
+            const totalSection = document.getElementById('totalSection');
+            const totalSpan = document.getElementById('budgetTotal');
+            
+            const discount = parseFloat(document.getElementById('budgetDiscount').value) || 0;
+            const markup = parseFloat(document.getElementById('budgetMarkup').value) || 0;
+
+            if (currentBudget.length === 0) {
+                summaryDiv.style.display = 'none';
+                totalSection.style.display = 'none';
+                return;
+            }
+
+            summaryDiv.style.display = 'block';
+            totalSection.style.display = 'block';
+
+            let subtotal = currentBudget.reduce((sum, item) => sum + item.total, 0);
+            
+            let grandTotal = subtotal;
+            if (discount > 0) {
+                grandTotal = grandTotal * (1 - discount / 100);
+            }
+            if (markup > 0) {
+                grandTotal = grandTotal * (1 + markup / 100);
+            }
+
+            selectedDiv.innerHTML = currentBudget.map(item => `
+                <div class="budget-product-item selected">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <span style="color: #666;">${item.quantity}x R$ ${item.price.toFixed(2)} = R$ ${item.total.toFixed(2)}</span>
+                    </div>
+                    <button class="btn btn-danger" onclick="removeFromBudget(${item.id})" style="padding: 8px 15px; font-size: 14px;">
+                        Remover
+                    </button>
+                </div>
+            `).join('');
+
+            const discountValue = subtotal * (discount / 100);
+            const markupValue = subtotal * (markup / 100);
+            
+            let breakdownHTML = `<div class="budget-product-item">
+                                    <span>Subtotal:</span>
+                                    <span>R$ ${subtotal.toFixed(2)}</span>
+                                </div>`;
+            if (discount > 0) {
+                 breakdownHTML += `<div class="budget-product-item" style="color: #28a745;">
+                                     <span>Desconto (${discount}%):</span>
+                                     <span>- R$ ${discountValue.toFixed(2)}</span>
+                                   </div>`;
+            }
+            if (markup > 0) {
+                breakdownHTML += `<div class="budget-product-item" style="color: #dc3545;">
+                                     <span>Acréscimo (${markup}%):</span>
+                                     <span>+ R$ ${markupValue.toFixed(2)}</span>
+                                   </div>`;
+            }
+
+            selectedDiv.innerHTML += breakdownHTML;
+            totalSpan.textContent = grandTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function removeFromBudget(productId) {
+            currentBudget = currentBudget.filter(item => item.id !== productId);
+            updateBudgetSummary();
+            displayBudgetProducts();
+            
+            const product = savedProducts.find(p => p.id === productId);
+            showAlert(`${product.productName} removido do orçamento!`, 'success');
+        }
+        
+        document.getElementById('budgetDiscount').addEventListener('input', updateBudgetSummary);
+        document.getElementById('budgetMarkup').addEventListener('input', updateBudgetSummary);
+
+        function sendBudgetWhatsApp() {
+            const clientName = document.getElementById('clientName').value;
+            const clientPhone = document.getElementById('clientPhone').value;
+
+            if (!clientName || !clientPhone) {
+                showAlert('Preencha o nome e telefone do cliente!', 'error');
+                return;
+            }
+
+            if (currentBudget.length === 0) {
+                showAlert('Adicione produtos ao orçamento!', 'error');
+                return;
+            }
+
+            const total = parseFloat(document.getElementById('budgetTotal').textContent.replace('R$ ', '').replace('.', '').replace(',', '.'));
+            const discount = parseFloat(document.getElementById('budgetDiscount').value) || 0;
+            const markup = parseFloat(document.getElementById('budgetMarkup').value) || 0;
+
+            let message = `🛍️ *ORÇAMENTO PERSONALIZADO*\n\n`;
+            message += `👤 *Cliente:* ${clientName}\n`;
+            message += `📅 *Data:* ${new Date().toLocaleDateString('pt-BR')}\n\n`;
+            message += `📋 *Produtos Selecionados:*\n\n`;
+            
+            currentBudget.forEach(item => {
+                message += `▫️ *${item.name}*\n`;
+                message += `   ${item.quantity} unidade(s) × R$ ${item.price.toFixed(2)}\n`;
+                message += `   Subtotal: *R$ ${item.total.toFixed(2)}*\n\n`;
+            });
+            
+            const subtotal = currentBudget.reduce((sum, item) => sum + item.total, 0);
+            message += `💲 *Subtotal:* R$ ${subtotal.toFixed(2)}\n`;
+            if (discount > 0) message += `📉 *Desconto (${discount}%):* -R$ ${(subtotal * discount/100).toFixed(2)}\n`;
+            if (markup > 0) message += `📈 *Acréscimo (${markup}%):* +R$ ${(subtotal * markup/100).toFixed(2)}\n`;
+            
+            message += `\n💰 *VALOR TOTAL: R$ ${total.toFixed(2)}*\n\n`;
+            message += `✅ Orçamento válido por 7 dias\n`;
+            message += `🚚 Consulte condições de entrega\n`;
+            message += `💳 Aceitamos PIX, cartão e transferência\n\n`;
+            message += `📞 Entre em contato para finalizar seu pedido!`;
+
+            const whatsappUrl = `https://wa.me/55${clientPhone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+            
+            showAlert('Orçamento enviado via WhatsApp!', 'success');
+        }
+
+        // Relatórios e Análises
+        function updateReports() {
+            if (savedProducts.length === 0) {
+                document.getElementById('reportTotalProducts').textContent = '0';
+                document.getElementById('reportTotalUnits').textContent = '0';
+                document.getElementById('reportTotalCost').textContent = 'R$ 0,00';
+                document.getElementById('reportTotalRevenue').textContent = 'R$ 0,00';
+                document.getElementById('reportAverageProfit').textContent = 'R$ 0,00';
+                document.getElementById('reportTotalProfit').textContent = 'R$ 0,00';
+                return;
+            }
+
+            const totalProducts = savedProducts.length;
+            const totalUnits = savedProducts.reduce((sum, p) => sum + p.totalQuantity, 0);
+            const totalCost = savedProducts.reduce((sum, p) => sum + (p.totalCost + p.shippingCost + p.otherExpenses), 0);
+            const totalRevenue = savedProducts.reduce((sum, p) => sum + (p.sellPricePerUnit * p.totalQuantity), 0);
+            const totalProfit = savedProducts.reduce((sum, p) => sum + p.totalProfit, 0);
+            const averageProfit = totalUnits > 0 ? totalProfit / totalUnits : 0;
+
+            document.getElementById('reportTotalProducts').textContent = totalProducts;
+            document.getElementById('reportTotalUnits').textContent = totalUnits;
+            document.getElementById('reportTotalCost').textContent = `R$ ${totalCost.toFixed(2)}`;
+            document.getElementById('reportTotalRevenue').textContent = `R$ ${totalRevenue.toFixed(2)}`;
+            document.getElementById('reportAverageProfit').textContent = `R$ ${averageProfit.toFixed(2)}`;
+            document.getElementById('reportTotalProfit').textContent = `R$ ${totalProfit.toFixed(2)}`;
+        }
+
+        // Exportação de Dados
+        function exportBudgetCSV() {
+            if (currentBudget.length === 0) {
+                showAlert('Adicione produtos ao orçamento para exportar!', 'error');
+                return;
+            }
+
+            const header = ['Produto', 'Quantidade', 'Preço Unitário (R$)', 'Total (R$)'];
+            const rows = currentBudget.map(item => [
+                `"${item.name}"`,
+                item.quantity,
+                item.price.toFixed(2),
+                item.total.toFixed(2)
+            ]);
+            
+            const total = parseFloat(document.getElementById('budgetTotal').textContent.replace('R$ ', '').replace('.', '').replace(',', '.'));
+            rows.push(['', '', 'Total Geral:', total.toFixed(2)]);
+
+            const csvContent = "data:text/csv;charset=utf-8," + header.join(';') + '\n' + rows.map(e => e.join(';')).join('\n');
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'orcamento.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showAlert('Orçamento exportado para CSV!', 'success');
+        }
+
+        // Limpar formulário da calculadora
+        function clearForm() {
+            document.getElementById('productName').value = '';
+            document.getElementById('totalQuantity').value = '';
+            document.getElementById('totalCost').value = '';
+            document.getElementById('shippingCost').value = '';
+            document.getElementById('profitMargin').value = '';
+            document.getElementById('otherExpenses').value = '';
+            document.getElementById('calculationResults').style.display = 'none';
+            lastCalculation = null;
+        }
+
+        // Função auxiliar para mostrar alertas
+        function showAlert(message, type) {
+            // Remove alertas existentes
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 4000);
+        }
+
+        // Adicionar máscara para telefone
+        document.getElementById('clientPhone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                e.target.value = value;
+            }
+        });
+
+        // Botão para limpar todos os dados
+        function clearAllData() {
+            if (confirm('⚠️ ATENÇÃO! Isso irá apagar TODOS os produtos salvos. Confirma?')) {
+                localStorage.removeItem('savedProducts');
+                savedProducts = [];
+                currentBudget = [];
+                displaySavedProducts();
+                displayBudgetProducts();
+                updateBudgetSummary();
+                updateReports();
+                showAlert('Todos os dados foram apagados!', 'success');
+            }
+        }
+    </script>
+</body>
+</html>
